@@ -1,4 +1,3 @@
-
 import os
 import re
 from pathlib import Path
@@ -58,6 +57,13 @@ def normalize(name):
     return re.sub(r"\s+", " ", name.strip()).casefold()
 
 
+def flatten_entries(entries):
+    lines = []
+    for entry in entries:
+        lines.extend(entry)
+    return lines
+
+
 def sync_file(source_file, target_file):
     source_entries, source_header = read_entries(source_file)
     target_entries, target_header = read_entries(target_file)
@@ -87,8 +93,8 @@ def sync_file(source_file, target_file):
     # New channels first, old data remains untouched.
     final_content = (
         target_header
-        + new_entries
-        + target_entries
+        + flatten_entries(new_entries)
+        + flatten_entries(target_entries)
     )
 
     target_file.parent.mkdir(parents=True, exist_ok=True)

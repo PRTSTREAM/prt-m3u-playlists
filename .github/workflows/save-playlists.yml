@@ -1,0 +1,47 @@
+
+name: Save Playlists to Playlist2
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'playlists/**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  save-playlists:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Copy Playlist Files
+        run: |
+          mkdir -p Playlist2
+
+          find playlists -type f \( \
+            -iname "*.m3u" -o \
+            -iname "*.m3u8" \
+          \) -print0 | while IFS= read -r -d '' file; do
+            cp "$file" "Playlist2/$(basename "$file")"
+          done
+
+      - name: Commit Changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add Playlist2/
+
+          if ! git diff --cached --quiet; then
+            git commit -m "Update Playlist2 files"
+            git push
+          else
+            echo "No playlist changes found"
+          fi
+          
